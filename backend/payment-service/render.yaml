@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: biteflow-payment-service
+    env: java
+    buildCommand: mvn clean package -DskipTests
+    startCommand: java -jar target/payment-service-1.0.0.jar
+    envVars:
+      - key: SERVER_PORT
+        value: 8083
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DB_HOST
+        fromDatabase:
+          name: biteflow-mysql
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: biteflow-mysql
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: biteflow-mysql
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: biteflow-mysql
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: biteflow-mysql
+          property: password
+      - key: SPRING_DATASOURCE_URL
+        value: jdbc:mysql://${DB_HOST}:${DB_PORT}/${DB_NAME}?useSSL=true&serverTimezone=UTC
+      - key: SPRING_DATASOURCE_USERNAME
+        value: ${DB_USERNAME}
+      - key: SPRING_DATASOURCE_PASSWORD
+        value: ${DB_PASSWORD}
+    healthCheckPath: /actuator/health
+
+databases:
+  - name: biteflow-mysql
+    databaseName: biteflow_payments
+    user: biteflow_user

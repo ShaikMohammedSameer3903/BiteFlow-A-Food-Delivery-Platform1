@@ -1,0 +1,186 @@
+# Main Render Blueprint for BiteFlow Food Delivery Platform
+# This file orchestrates all microservices deployment
+
+services:
+  # API Gateway - Entry point for all requests
+  - type: web
+    name: biteflow-api-gateway
+    env: java
+    repo: https://github.com/ShaikMohammedSameer3903/BiteFlow-A-Food-Delivery-Platform1.git
+    rootDir: backend/api-gateway
+    buildCommand: mvn clean package -DskipTests
+    startCommand: java -jar target/api-gateway-1.0.0.jar
+    envVars:
+      - key: SERVER_PORT
+        value: 8888
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: JWT_SECRET
+        generateValue: true
+      - key: USER_SERVICE_URL
+        value: https://biteflow-user-service.onrender.com
+      - key: RESTAURANT_SERVICE_URL
+        value: https://biteflow-restaurant-service.onrender.com
+      - key: PAYMENT_SERVICE_URL
+        value: https://biteflow-payment-service.onrender.com
+      - key: DELIVERY_SERVICE_URL
+        value: https://biteflow-delivery-service.onrender.com
+      - key: AI_SERVICE_URL
+        value: https://biteflow-ai-service.onrender.com
+    healthCheckPath: /actuator/health
+
+  # User Service
+  - type: web
+    name: biteflow-user-service
+    env: java
+    repo: https://github.com/ShaikMohammedSameer3903/BiteFlow-A-Food-Delivery-Platform1.git
+    rootDir: backend/user-service
+    buildCommand: mvn clean package -DskipTests
+    startCommand: java -jar target/user-service-1.0.0.jar
+    envVars:
+      - key: SERVER_PORT
+        value: 8081
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SPRING_DATASOURCE_URL
+        fromDatabase:
+          name: biteflow-database
+          property: connectionString
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: biteflow-database
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: biteflow-database
+          property: password
+      - key: SPRING_DATASOURCE_DRIVER_CLASS_NAME
+        value: org.postgresql.Driver
+      - key: SPRING_JPA_DATABASE_PLATFORM
+        value: org.hibernate.dialect.PostgreSQLDialect
+    healthCheckPath: /actuator/health
+
+  # Restaurant Service
+  - type: web
+    name: biteflow-restaurant-service
+    env: java
+    repo: https://github.com/ShaikMohammedSameer3903/BiteFlow-A-Food-Delivery-Platform1.git
+    rootDir: backend/restaurant-service
+    buildCommand: mvn clean package -DskipTests
+    startCommand: java -jar target/restaurant-service-1.0.0.jar
+    envVars:
+      - key: SERVER_PORT
+        value: 8082
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SPRING_DATASOURCE_URL
+        fromDatabase:
+          name: biteflow-database
+          property: connectionString
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: biteflow-database
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: biteflow-database
+          property: password
+      - key: SPRING_DATASOURCE_DRIVER_CLASS_NAME
+        value: org.postgresql.Driver
+      - key: SPRING_JPA_DATABASE_PLATFORM
+        value: org.hibernate.dialect.PostgreSQLDialect
+    healthCheckPath: /actuator/health
+
+  # Payment Service
+  - type: web
+    name: biteflow-payment-service
+    env: java
+    repo: https://github.com/ShaikMohammedSameer3903/BiteFlow-A-Food-Delivery-Platform1.git
+    rootDir: backend/payment-service
+    buildCommand: mvn clean package -DskipTests
+    startCommand: java -jar target/payment-service-1.0.0.jar
+    envVars:
+      - key: SERVER_PORT
+        value: 8083
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SPRING_DATASOURCE_URL
+        fromDatabase:
+          name: biteflow-database
+          property: connectionString
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: biteflow-database
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: biteflow-database
+          property: password
+      - key: SPRING_DATASOURCE_DRIVER_CLASS_NAME
+        value: org.postgresql.Driver
+      - key: SPRING_JPA_DATABASE_PLATFORM
+        value: org.hibernate.dialect.PostgreSQLDialect
+    healthCheckPath: /actuator/health
+
+  # Delivery Service
+  - type: web
+    name: biteflow-delivery-service
+    env: java
+    repo: https://github.com/ShaikMohammedSameer3903/BiteFlow-A-Food-Delivery-Platform1.git
+    rootDir: backend/delivery-service
+    buildCommand: mvn clean package -DskipTests
+    startCommand: java -jar target/delivery-service-1.0.0.jar
+    envVars:
+      - key: SERVER_PORT
+        value: 8084
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SPRING_DATASOURCE_URL
+        fromDatabase:
+          name: biteflow-database
+          property: connectionString
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: biteflow-database
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: biteflow-database
+          property: password
+      - key: SPRING_DATASOURCE_DRIVER_CLASS_NAME
+        value: org.postgresql.Driver
+      - key: SPRING_JPA_DATABASE_PLATFORM
+        value: org.hibernate.dialect.PostgreSQLDialect
+    healthCheckPath: /actuator/health
+
+  # AI Service
+  - type: web
+    name: biteflow-ai-service
+    env: python
+    repo: https://github.com/ShaikMohammedSameer3903/BiteFlow-A-Food-Delivery-Platform1.git
+    rootDir: ai-service
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PORT
+        value: 8085
+      - key: ENVIRONMENT
+        value: production
+      - key: MODEL_PATH
+        value: ./models
+    healthCheckPath: /health
+
+# Database Configuration
+databases:
+  - name: biteflow-database
+    databaseName: biteflow_db
+    user: biteflow_admin
+    plan: starter

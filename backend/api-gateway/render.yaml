@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: biteflow-api-gateway
+    env: java
+    buildCommand: mvn clean package -DskipTests
+    startCommand: java -jar target/api-gateway-1.0.0.jar
+    envVars:
+      - key: SERVER_PORT
+        value: 8888
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: JWT_SECRET
+        generateValue: true
+      - key: USER_SERVICE_URL
+        value: https://biteflow-user-service.onrender.com
+      - key: RESTAURANT_SERVICE_URL
+        value: https://biteflow-restaurant-service.onrender.com
+      - key: PAYMENT_SERVICE_URL
+        value: https://biteflow-payment-service.onrender.com
+      - key: DELIVERY_SERVICE_URL
+        value: https://biteflow-delivery-service.onrender.com
+    healthCheckPath: /actuator/health
